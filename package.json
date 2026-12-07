@@ -1,9 +1,17 @@
 {
   "name": "pwwithclaude",
   "version": "1.0.0",
-  "description": "",
+  "description": "Playwright + TypeScript end-to-end tests for automationexercise.com",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bognaqa/testing-playwright-with-claude.git"
@@ -17,7 +25,12 @@
   },
   "homepage": "https://github.com/bognaqa/testing-playwright-with-claude#readme",
   "devDependencies": {
+    "@eslint/js": "^9.39.0",
     "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.6",
+    "eslint": "^9.39.0",
+    "eslint-plugin-playwright": "^2.2.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.46.0"
   }
 }
