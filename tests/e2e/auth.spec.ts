@@ -1,6 +1,9 @@
 import { test, expect } from '../../fixtures/pages';
 import { createUser } from '../../utils/userData';
 
+// These tests exercise login/registration themselves, so they must NOT reuse the saved session.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('Authentication', () => {
   test('shows an error for invalid credentials', async ({ homePage, loginPage }) => {
     await homePage.open();

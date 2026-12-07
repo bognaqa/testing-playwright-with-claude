@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { STORAGE_STATE } from './utils/authPaths';
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -23,10 +24,26 @@ export default defineConfig({
   },
 
   projects: [
+    // Logs in once and saves the session to STORAGE_STATE.
+    {
+      name: 'setup',
+      testDir: './tests/setup',
+      testMatch: /auth\.setup\.ts/,
+      teardown: 'cleanup',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // Runs after every project that depends on 'setup' has finished.
+    {
+      name: 'cleanup',
+      testDir: './tests/setup',
+      testMatch: /auth\.teardown\.ts/,
+      use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
+    },
     {
       name: 'e2e-chromium',
       testDir: './tests/e2e',
-      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
     },
 
     // The site is ad-heavy, so we start with a single browser.
