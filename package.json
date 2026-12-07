@@ -4,7 +4,7 @@
   "description": "Playwright + TypeScript end-to-end tests for automationexercise.com",
   "main": "index.js",
   "scripts": {
-    "test": "playwright test",
+    "test": "playwright test --workers=1",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",

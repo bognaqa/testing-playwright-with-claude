@@ -1,9 +1,12 @@
+import { readFileSync } from 'fs';
 import { test as base } from '@playwright/test';
 import { CartPage } from '../pages/CartPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { SignupPage } from '../pages/SignupPage';
+import { USER_DATA } from '../utils/authPaths';
+import { UserData } from '../utils/userData';
 
 interface PageFixtures {
   homePage: HomePage;
@@ -11,6 +14,8 @@ interface PageFixtures {
   signupPage: SignupPage;
   productsPage: ProductsPage;
   cartPage: CartPage;
+  /** The user whose session is saved by the auth setup. */
+  currentUser: UserData;
 }
 
 export const test = base.extend<PageFixtures>({
@@ -28,6 +33,8 @@ export const test = base.extend<PageFixtures>({
   signupPage: async ({ page }, use) => use(new SignupPage(page)),
   productsPage: async ({ page }, use) => use(new ProductsPage(page)),
   cartPage: async ({ page }, use) => use(new CartPage(page)),
+   
+  currentUser: async ({}, use) => use(JSON.parse(readFileSync(USER_DATA, 'utf8')) as UserData),
 });
 
 export { expect } from '@playwright/test';
