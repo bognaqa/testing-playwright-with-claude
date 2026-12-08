@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'fs';
 import { STORAGE_STATE } from './utils/authPaths';
+
+// Test account credentials: from .env locally (see .env.example), from repository secrets on CI.
+if (existsSync('.env')) {
+  process.loadEnvFile('.env');
+}
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -15,7 +21,8 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  // On CI: inline annotations on the PR + an HTML report uploaded as an artifact.
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     baseURL: 'https://practicesoftwaretesting.com',
