@@ -1,25 +1,24 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { test as setup, expect } from '../../fixtures/pages';
 import { AUTH_DIR, STORAGE_STATE, USER_DATA } from '../../utils/authPaths';
-import { createUser } from '../../utils/userData';
+import { createUser, fullName } from '../../utils/userData';
 
 /**
- * Runs once before the e2e tests: creates a fresh account, which leaves the browser
- * logged in, and saves that session so every test can start already authenticated.
- * The account is deleted afterwards by auth.teardown.ts.
+ * Runs once before the e2e tests: registers a fresh account, logs in and saves the session
+ * (JWT in localStorage) so every test can start already authenticated.
+ * The site does not let users delete their own account, so there is no teardown.
  */
-setup('authenticate', async ({ page, homePage, loginPage, signupPage }) => {
+setup('authenticate', async ({ page, registerPage, loginPage, accountPage }) => {
   const user = createUser();
 
-  await homePage.open();
-  await homePage.header.goToLogin();
-  await loginPage.startSignup(user.name, user.email);
-  await expect(signupPage.heading).toBeVisible();
-  await signupPage.fillAccountDetails(user);
-  await signupPage.submit();
-  await expect(signupPage.accountCreatedMessage).toBeVisible();
-  await signupPage.continueAfterConfirmation();
-  await expect(signupPage.header.loggedInAs).toContainText(user.name);
+  await registerPage.open();
+  await registerPage.fillForm(user);
+  await registerPage.submit();
+  await expect(loginPage.heading).toBeVisible();
+
+  await loginPage.login(user.email, user.password);
+  await expect(accountPage.title).toHaveText('My account');
+  await expect(accountPage.header.userMenu).toContainText(fullName(user));
 
   mkdirSync(AUTH_DIR, { recursive: true });
   writeFileSync(USER_DATA, JSON.stringify(user, null, 2));

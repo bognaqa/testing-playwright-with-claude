@@ -1,10 +1,12 @@
 import { test, expect } from '../../fixtures/pages';
+import { fullName } from '../../utils/userData';
 
 test.describe('Saved session', () => {
-  test('starts already logged in', async ({ homePage, currentUser }) => {
-    await homePage.open();
+  test('starts already logged in', async ({ accountPage, currentUser }) => {
+    await accountPage.open();
 
-    await expect(homePage.header.loggedInAs).toContainText(currentUser.name);
-    await expect(homePage.header.loginLink).toBeHidden();
+    await expect(accountPage.title).toHaveText('My account');
+    await expect(accountPage.header.userMenu).toContainText(fullName(currentUser));
+    await expect(accountPage.header.signInLink).toBeHidden();
   });
 });

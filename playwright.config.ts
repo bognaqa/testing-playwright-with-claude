@@ -18,26 +18,19 @@ export default defineConfig({
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    baseURL: 'https://automationexercise.com',
+    baseURL: 'https://practicesoftwaretesting.com',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
 
   projects: [
-    // Logs in once and saves the session to STORAGE_STATE.
+    // Registers a fresh user, logs in once and saves the session to STORAGE_STATE.
+    // No teardown: the site does not let users delete their own account.
     {
       name: 'setup',
       testDir: './tests/setup',
       testMatch: /auth\.setup\.ts/,
-      teardown: 'cleanup',
       use: { ...devices['Desktop Chrome'] },
-    },
-    // Runs after every project that depends on 'setup' has finished.
-    {
-      name: 'cleanup',
-      testDir: './tests/setup',
-      testMatch: /auth\.teardown\.ts/,
-      use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
     },
     {
       name: 'e2e-chromium',
@@ -46,8 +39,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
     },
 
-    // The site is ad-heavy, so we start with a single browser.
-    // Enable more once the suite is stable.
+    // We start with a single browser. Enable more once the suite is stable.
     // {
     //   name: 'e2e-firefox',
     //   testDir: './tests/e2e',

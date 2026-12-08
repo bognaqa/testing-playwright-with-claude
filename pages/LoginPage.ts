@@ -2,42 +2,34 @@ import { Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class LoginPage extends BasePage {
-  readonly loginHeading: Locator;
-  readonly signupHeading: Locator;
-  readonly loginEmail: Locator;
-  readonly loginPassword: Locator;
-  readonly loginButton: Locator;
-  readonly loginError: Locator;
-  readonly signupName: Locator;
-  readonly signupEmail: Locator;
-  readonly signupButton: Locator;
+  readonly heading: Locator;
+  readonly email: Locator;
+  readonly password: Locator;
+  readonly submitButton: Locator;
+  readonly error: Locator;
+  readonly registerLink: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.loginHeading = page.getByRole('heading', { name: 'Login to your account' });
-    this.signupHeading = page.getByRole('heading', { name: 'New User Signup!' });
-    this.loginEmail = page.locator('[data-qa="login-email"]');
-    this.loginPassword = page.locator('[data-qa="login-password"]');
-    this.loginButton = page.locator('[data-qa="login-button"]');
-    this.loginError = page.getByText('Your email or password is incorrect!');
-    this.signupName = page.locator('[data-qa="signup-name"]');
-    this.signupEmail = page.locator('[data-qa="signup-email"]');
-    this.signupButton = page.locator('[data-qa="signup-button"]');
+    this.heading = page.getByRole('heading', { name: 'Login' });
+    this.email = page.locator('[data-test="email"]');
+    this.password = page.locator('[data-test="password"]');
+    this.submitButton = page.locator('[data-test="login-submit"]');
+    this.error = page.locator('[data-test="login-error"]');
+    this.registerLink = page.locator('[data-test="register-link"]');
   }
 
   async open(): Promise<void> {
-    await this.page.goto('/login');
+    await this.page.goto('/auth/login');
   }
 
   async login(email: string, password: string): Promise<void> {
-    await this.loginEmail.fill(email);
-    await this.loginPassword.fill(password);
-    await this.loginButton.click();
+    await this.email.fill(email);
+    await this.password.fill(password);
+    await this.submitButton.click();
   }
 
-  async startSignup(name: string, email: string): Promise<void> {
-    await this.signupName.fill(name);
-    await this.signupEmail.fill(email);
-    await this.signupButton.click();
+  async goToRegister(): Promise<void> {
+    await this.registerLink.click();
   }
 }
