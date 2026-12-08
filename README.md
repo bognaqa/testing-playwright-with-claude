@@ -9,7 +9,7 @@ e-commerce site for testers, written with [Playwright](https://playwright.dev) a
 pages/        Page objects (one class per page, shared Header component)
 fixtures/     Playwright fixtures that provide page objects to tests
 utils/        Helpers and test data builders
-tests/setup/  Registers a user and saves the logged-in session before the e2e tests
+tests/setup/  Logs in as the test account and saves the session before the e2e tests
 tests/e2e/    UI tests
 tests/api/    (planned) API tests
 ```
@@ -18,7 +18,8 @@ Conventions:
 
 - Page objects expose locators and actions; assertions live in the tests.
 - Locators use the site's `data-test` attributes wherever possible.
-- Each test that needs its own account creates it with a unique e-mail.
+- Tests never create real accounts (the site doesn't allow deleting them): they use one dedicated
+  test account, and the registration test mocks the register API.
 - Most tests start already logged in, using the session saved by `tests/setup/auth.setup.ts`.
 
 ## Getting started
@@ -26,7 +27,10 @@ Conventions:
 ```bash
 npm install
 npx playwright install chromium
+cp .env.example .env   # then fill in TEST_USER_EMAIL and TEST_USER_PASSWORD
 ```
+
+The test account is created automatically on the first run if it doesn't exist yet.
 
 ## Commands
 
@@ -38,3 +42,13 @@ npx playwright install chromium
 | `npm run lint`      | Lint with ESLint (+ Playwright rules) |
 | `npm run lint:fix`  | Lint and auto-fix                   |
 | `npm run typecheck` | Type-check with `tsc`               |
+
+## CI
+
+[`.github/workflows/playwright.yml`](.github/workflows/playwright.yml) runs lint, type-check and the
+Playwright tests on every pull request to `main` (and on pushes to `main`). The HTML report is
+available as the `playwright-report` artifact of each run.
+
+The public site blocks CI runners with a Cloudflare bot check, so on CI the tests run against a local
+instance of the app started from Docker images ([`docker/toolshop.compose.yml`](docker/toolshop.compose.yml))
+with a freshly seeded database. No secrets are needed.
