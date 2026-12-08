@@ -21,10 +21,16 @@ it starts a comment).
 Before finishing any change, run `npm run lint` and `npm run typecheck`, then the affected spec(s).
 
 CI: `.github/workflows/playwright.yml` runs lint → typecheck → `npm test` (Chromium) on every PR to
-`main` and on pushes to `main`. With `CI=true` the config enables 2 retries, `forbidOnly` and the
-`github` reporter; the test account comes from the repository secrets
-`TEST_USER_EMAIL` / `TEST_USER_PASSWORD` (not available to PRs from forks). The HTML report is uploaded as the `playwright-report` artifact. To reproduce
-CI locally: `CI=true npm test`.
+`main` and on pushes to `main`. **CI does not use the public site** – it is behind a Cloudflare
+bot check that blocks GitHub runners. Instead CI starts the app from Docker images
+(`docker/toolshop.compose.yml`, UI `:4200`, API `:8091`), seeds a fresh database and sets
+`BASE_URL` / `API_URL` to it; the test account there is throwaway (plain env vars in the
+workflow, no secrets). With `CI=true` the config enables 2 retries, `forbidOnly` and the `github`
+reporter. The HTML report is uploaded as the `playwright-report` artifact; container logs are
+printed when the job fails.
+
+`BASE_URL` (UI) and `API_URL` (API, used by `ensureTestAccount` and API mocks) must always point at
+the same instance; both default to the public site.
 
 ## Layout
 
@@ -52,6 +58,9 @@ CI locally: `CI=true npm test`.
   them for `page.*` calls (hence `RegisterPage.fillForm`).
 - New page object → extend `BasePage`, add `open()` with a relative URL (`baseURL` is set in config),
   register it as a fixture in `fixtures/pages.ts`.
+- The Docker images are the `sprint5` build of the app, the public site may be newer. When adding
+  selectors or expected texts, check they exist in `sprint5/UI` of testsmith-io/practice-software-testing
+  (texts live in `sprint5/UI/src/assets/i18n/en.json`).
 - Locator priority: `data-test` attributes (`page.locator('[data-test="..."]')`) – almost every
   element has one – → `getByRole` / `getByText` → CSS as a last resort. Product cards are
   `a[data-test^="product-"]` (id suffix); category/brand filters also have id-suffixed `data-test`s,

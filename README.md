@@ -49,5 +49,6 @@ The test account is created automatically on the first run if it doesn't exist y
 Playwright tests on every pull request to `main` (and on pushes to `main`). The HTML report is
 available as the `playwright-report` artifact of each run.
 
-The workflow needs two repository secrets (Settings → Secrets and variables → Actions):
-`TEST_USER_EMAIL` and `TEST_USER_PASSWORD`.
+The public site blocks CI runners with a Cloudflare bot check, so on CI the tests run against a local
+instance of the app started from Docker images ([`docker/toolshop.compose.yml`](docker/toolshop.compose.yml))
+with a freshly seeded database. No secrets are needed.

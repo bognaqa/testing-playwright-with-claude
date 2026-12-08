@@ -19,10 +19,24 @@ jobs:
   test:
     name: Lint, typecheck and e2e tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+
+    # The tests run against a local Toolshop instance in Docker: the public site is behind
+    # a Cloudflare bot check that blocks CI runners. The database is fresh on every run, so the
+    # test account below is throwaway (created by the auth setup) and needs no secrets.
+    env:
+      COMPOSE_FILE: docker/toolshop.compose.yml
+      BASE_URL: http://localhost:4200
+      API_URL: http://localhost:8091
+      TEST_USER_EMAIL: e2e.user@example.com
+      TEST_USER_PASSWORD: Ci-Toolshop!2026x
 
     steps:
       - uses: actions/checkout@v7
+
+      # Started first, so the containers boot while dependencies are installed.
+      - name: Start Toolshop containers
+        run: docker compose up -d --quiet-pull
 
       - uses: actions/setup-node@v7
         with:
@@ -41,12 +55,47 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
+      - name: Wait for the database
+        run: |
+          for i in $(seq 1 60); do
+            if docker compose exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent; then
+              exit 0
+            fi
+            echo "Attempt $i/60 - database not ready yet"
+            sleep 2
+          done
+          exit 1
+
+      - name: Seed the database
+        run: |
+          if ! docker compose exec -T laravel-api test -f vendor/autoload.php; then
+            docker compose exec -T -u root laravel-api composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-ffi
+          fi
+          docker compose exec -T laravel-api php artisan migrate:fresh --seed --force
+
+      - name: Wait for the API and the UI
+        run: |
+          wait_for() {
+            for i in $(seq 1 60); do
+              if curl -sf -o /dev/null "$1"; then
+                echo "$1 is up"
+                return 0
+              fi
+              echo "Attempt $i/60 - $1 not ready yet"
+              sleep 5
+            done
+            return 1
+          }
+          wait_for "$API_URL/products"
+          wait_for "$BASE_URL"
+
       # CI=true is set by GitHub Actions, which turns on retries and forbidOnly in playwright.config.ts.
       - name: Run Playwright tests
         run: npm test
-        env:
-          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+
+      - name: Show container logs
+        if: ${{ failure() }}
+        run: docker compose logs --tail=200
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}

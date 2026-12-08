@@ -1,7 +1,8 @@
 import { APIRequestContext } from '@playwright/test';
 import { createUser } from './userData';
 
-export const API_URL = 'https://api.practicesoftwaretesting.com';
+/** Must match the API the UI under test talks to (CI sets it for the local Docker instance). */
+export const API_URL = process.env.API_URL ?? 'https://api.practicesoftwaretesting.com';
 
 /** Credentials of the dedicated test account (from .env locally, from repository secrets on CI). */
 export interface TestAccount {
