@@ -2,43 +2,38 @@ import { Locator, Page } from '@playwright/test';
 
 /** Top navigation, present on every page of the site. */
 export class Header {
-  readonly root: Locator;
   readonly homeLink: Locator;
-  readonly productsLink: Locator;
+  readonly signInLink: Locator;
+  readonly userMenu: Locator;
+  readonly signOutLink: Locator;
   readonly cartLink: Locator;
-  readonly loginLink: Locator;
-  readonly logoutLink: Locator;
-  readonly deleteAccountLink: Locator;
-  readonly loggedInAs: Locator;
+  readonly cartQuantity: Locator;
 
   constructor(page: Page) {
-    this.root = page.locator('header');
-    this.homeLink = this.root.getByRole('link', { name: 'Home' });
-    this.productsLink = this.root.getByRole('link', { name: 'Products' });
-    this.cartLink = this.root.getByRole('link', { name: 'Cart' });
-    this.loginLink = this.root.getByRole('link', { name: 'Signup / Login' });
-    this.logoutLink = this.root.getByRole('link', { name: 'Logout' });
-    this.deleteAccountLink = this.root.getByRole('link', { name: 'Delete Account' });
-    this.loggedInAs = this.root.getByText('Logged in as');
+    this.homeLink = page.locator('[data-test="nav-home"]');
+    this.signInLink = page.locator('[data-test="nav-sign-in"]');
+    // Shows the logged-in user's full name; only present when logged in.
+    this.userMenu = page.locator('[data-test="nav-menu"]');
+    this.signOutLink = page.locator('[data-test="nav-sign-out"]');
+    // Only present when the cart is not empty.
+    this.cartLink = page.locator('[data-test="nav-cart"]');
+    this.cartQuantity = page.locator('[data-test="cart-quantity"]');
   }
 
-  async goToLogin(): Promise<void> {
-    await this.loginLink.click();
+  async goToHome(): Promise<void> {
+    await this.homeLink.click();
   }
 
-  async goToProducts(): Promise<void> {
-    await this.productsLink.click();
+  async goToSignIn(): Promise<void> {
+    await this.signInLink.click();
   }
 
   async goToCart(): Promise<void> {
     await this.cartLink.click();
   }
 
-  async logout(): Promise<void> {
-    await this.logoutLink.click();
-  }
-
-  async deleteAccount(): Promise<void> {
-    await this.deleteAccountLink.click();
+  async signOut(): Promise<void> {
+    await this.userMenu.click();
+    await this.signOutLink.click();
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "pwwithclaude",
   "version": "1.0.0",
-  "description": "Playwright + TypeScript end-to-end tests for automationexercise.com",
+  "description": "Playwright + TypeScript end-to-end tests for practicesoftwaretesting.com",
   "main": "index.js",
   "scripts": {
     "test": "playwright test --workers=1",

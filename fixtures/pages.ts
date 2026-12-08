@@ -1,39 +1,32 @@
 import { readFileSync } from 'fs';
 import { test as base } from '@playwright/test';
+import { AccountPage } from '../pages/AccountPage';
 import { CartPage } from '../pages/CartPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
-import { ProductsPage } from '../pages/ProductsPage';
-import { SignupPage } from '../pages/SignupPage';
+import { ProductPage } from '../pages/ProductPage';
+import { RegisterPage } from '../pages/RegisterPage';
 import { USER_DATA } from '../utils/authPaths';
 import { UserData } from '../utils/userData';
 
 interface PageFixtures {
   homePage: HomePage;
-  loginPage: LoginPage;
-  signupPage: SignupPage;
-  productsPage: ProductsPage;
+  productPage: ProductPage;
   cartPage: CartPage;
+  loginPage: LoginPage;
+  registerPage: RegisterPage;
+  accountPage: AccountPage;
   /** The user whose session is saved by the auth setup. */
   currentUser: UserData;
 }
 
 export const test = base.extend<PageFixtures>({
-  // The site serves ads (incl. full-page vignettes) that intercept clicks.
-  // Blocking ad networks keeps the tests stable.
-  page: async ({ page }, use) => {
-    await page.route(
-      /googlesyndication|doubleclick|googleadservices|adservice\.google|fundingchoices/,
-      (route) => route.abort(),
-    );
-    await use(page);
-  },
   homePage: async ({ page }, use) => use(new HomePage(page)),
-  loginPage: async ({ page }, use) => use(new LoginPage(page)),
-  signupPage: async ({ page }, use) => use(new SignupPage(page)),
-  productsPage: async ({ page }, use) => use(new ProductsPage(page)),
+  productPage: async ({ page }, use) => use(new ProductPage(page)),
   cartPage: async ({ page }, use) => use(new CartPage(page)),
-   
+  loginPage: async ({ page }, use) => use(new LoginPage(page)),
+  registerPage: async ({ page }, use) => use(new RegisterPage(page)),
+  accountPage: async ({ page }, use) => use(new AccountPage(page)),
   currentUser: async ({}, use) => use(JSON.parse(readFileSync(USER_DATA, 'utf8')) as UserData),
 });
 

@@ -1,5 +1,5 @@
 import { test, expect } from '../../fixtures/pages';
-import { createUser } from '../../utils/userData';
+import { createUser, fullName } from '../../utils/userData';
 
 // These tests exercise login/registration themselves, so they must NOT reuse the saved session.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -7,43 +7,44 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.describe('Authentication', () => {
   test('shows an error for invalid credentials', async ({ homePage, loginPage }) => {
     await homePage.open();
-    await homePage.header.goToLogin();
-    await expect(loginPage.loginHeading).toBeVisible();
+    await homePage.header.goToSignIn();
+    await expect(loginPage.heading).toBeVisible();
 
-    await loginPage.login('nonexistent.user@example.com', 'wrong-password');
+    await loginPage.login('nonexistent.user@example.com', 'Wrong!Pass123');
 
-    await expect(loginPage.loginError).toBeVisible();
+    await expect(loginPage.error).toHaveText('Invalid email or password');
   });
 
-  test('registers, logs out, logs in again and deletes the account', async ({
+  test('registers, logs in, signs out and logs in again', async ({
     homePage,
     loginPage,
-    signupPage,
+    registerPage,
+    accountPage,
   }) => {
     const user = createUser();
 
     await test.step('register a new account', async () => {
       await homePage.open();
-      await homePage.header.goToLogin();
-      await loginPage.startSignup(user.name, user.email);
-      await expect(signupPage.heading).toBeVisible();
-      await signupPage.fillAccountDetails(user);
-      await signupPage.submit();
-      await expect(signupPage.accountCreatedMessage).toBeVisible();
-      await signupPage.continueAfterConfirmation();
-      await expect(signupPage.header.loggedInAs).toContainText(user.name);
+      await homePage.header.goToSignIn();
+      await loginPage.goToRegister();
+      await expect(registerPage.heading).toBeVisible();
+      await registerPage.fillForm(user);
+      await registerPage.submit();
+      await expect(loginPage.heading).toBeVisible();
     });
 
-    await test.step('log out and log in again', async () => {
-      await signupPage.header.logout();
-      await expect(loginPage.loginHeading).toBeVisible();
+    await test.step('log in', async () => {
       await loginPage.login(user.email, user.password);
-      await expect(loginPage.header.loggedInAs).toContainText(user.name);
+      await expect(accountPage.title).toHaveText('My account');
+      await expect(accountPage.header.userMenu).toContainText(fullName(user));
     });
 
-    await test.step('delete the account', async () => {
-      await loginPage.header.deleteAccount();
-      await expect(signupPage.accountDeletedMessage).toBeVisible();
+    await test.step('sign out and log in again', async () => {
+      await accountPage.header.signOut();
+      await expect(accountPage.header.signInLink).toBeVisible();
+      await accountPage.header.goToSignIn();
+      await loginPage.login(user.email, user.password);
+      await expect(accountPage.header.userMenu).toContainText(fullName(user));
     });
   });
 });
